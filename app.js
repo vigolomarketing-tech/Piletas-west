@@ -12,7 +12,7 @@ const money = n => "$ " + Number(n).toLocaleString("es-AR", { maximumFractionDig
 
 /* vista en planta de cada modelo (SVG) */
 function plan(m, i) {
-  const k = Math.min(56 / m.ancho, 104 / m.largo), w = m.ancho * k, h = m.largo * k, x = (80 - w) / 2, y = (150 - h) / 2 + (m.tipo === "romana" ? 6 : 0), id = "c" + i;
+  const k = Math.min(66 / m.ancho, 122 / m.largo), w = m.ancho * k, h = m.largo * k, x = (80 - w) / 2, y = (150 - h) / 2 + (m.tipo === "romana" ? 6 : 0), id = "c" + i;
   let f = "";
   if (m.tipo === "playa") f = `<path d="M${x} ${y + h * .2}q${w * .25} -${h * .05} ${w * .5} 0t${w * .5} 0V${y}H${x}Z" fill="#fff" opacity=".4"/><path d="M${x} ${y + h * .27}q${w * .25} -${h * .05} ${w * .5} 0t${w * .5} 0" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width=".8"/>`;
   else if (m.tipo === "abanico") f = [.2, .32, .44].map(r => `<circle cx="${x + w / 2}" cy="${y}" r="${w * r * 1.5}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9"/>`).join("");

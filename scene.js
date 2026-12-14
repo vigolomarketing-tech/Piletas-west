@@ -7,7 +7,7 @@ function init() {
   try { R = new T.WebGLRenderer({ canvas: cv, antialias: !mobile, powerPreference: "high-performance" }); } catch (e) { document.body.classList.add("nogl"); return; }
   R.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .92;
   const scene = new T.Scene();
   const sk = document.createElement("canvas"); sk.width = 2; sk.height = 256;
   const g = sk.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256);
@@ -21,9 +21,9 @@ function init() {
   const box = (w, h, d) => new T.BoxGeometry(w, h, d);
   const L = 8, W = 3;
   /* cuenco de la pileta: sólido extruido visto desde adentro */
-  const sh = new T.Shape(); [[0, 0], [L, 0], [L, -1.6], [1.5, -1.0], [1.5, -.4], [0, -.4]].forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]));
+  const sh = new T.Shape(); [[0, 0], [L, 0], [L, -1.6], [2.7, -1.05], [2.2, -1.05], [2.2, -.75], [1.6, -.75], [1.6, -.4], [0, -.4]].forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]));
   const bg = new T.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false }); bg.translate(-L / 2, 0, -W / 2);
-  const poolMat = new T.MeshStandardMaterial({ color: 0x1e90e6, roughness: .35, side: T.BackSide });
+  const poolMat = new T.MeshStandardMaterial({ color: 0x1e90e6, roughness: .75, side: T.BackSide });
   const basin = new T.Mesh(bg, poolMat); basin.receiveShadow = true; scene.add(basin);
   /* terreno con el hueco de la pileta */
   const hx = L / 2 + .4, hz = W / 2 + .4, S = 70;
@@ -37,10 +37,14 @@ function init() {
   add(box(cp, .3, W), mat.coping, -L / 2 - cp / 2, -.07, 0); add(box(cp, .3, W), mat.coping, L / 2 + cp / 2, -.07, 0);
   /* agua */
   const wg = new T.PlaneGeometry(L - .04, W - .04, 40, 14); wg.rotateX(-Math.PI / 2);
-  const waterMat = new T.MeshStandardMaterial({ color: 0x6fd6ff, roughness: .06, metalness: .15, transparent: true, opacity: .36 });
+  const waterMat = new T.MeshStandardMaterial({ color: 0x6fd6ff, roughness: .06, metalness: .15, transparent: true, opacity: .2 });
   const water = new T.Mesh(wg, waterMat); water.position.y = -.12; scene.add(water);
   const wp = wg.attributes.position, w0 = Float32Array.from(wp.array);
   const under = new T.PointLight(0x8fe8ff, 7, 9, 2); under.position.set(0, -.7, 0); scene.add(under);
+  /* luces de pileta, flotador y escalera */
+  const lamps = []; [[-2.2, 1], [1, 1], [3.2, 1], [-.6, -1], [2.2, -1]].forEach(([x, sg]) => { const lm = new T.Mesh(new T.SphereGeometry(.09, 12, 8), new T.MeshBasicMaterial({ color: 0xeaffff })); lm.position.set(x, -.55, sg * (W / 2 - .03)); scene.add(lm); lamps.push(lm); const pl = new T.PointLight(0x9ff0ff, 2.2, 4, 2); pl.position.set(x, -.5, sg * (W / 2 - .3)); scene.add(pl); });
+  const ring = new T.Mesh(new T.TorusGeometry(.42, .16, 12, 28), mat.orange); ring.rotation.x = Math.PI / 2; ring.position.set(1.2, -.04, .3); ring.castShadow = true; scene.add(ring);
+  [-.45, .45].forEach(zz => { const rail = new T.Mesh(new T.TorusGeometry(.4, .03, 8, 20, Math.PI), mat.steel); rail.position.set(L / 2 - .1, .1, zz); rail.rotation.y = Math.PI / 2; scene.add(rail); });
   /* reposeras y sombrilla */
   [-1.8, 1.4].forEach(x => { add(box(.75, .14, 1.9), mat.white, x, .35, -(W / 2 + 1.6)); add(box(.75, .12, .8), mat.white, x, .55, -(W / 2 + 2.3)).rotation.x = .7; add(box(.78, .16, .5), mat.orange, x, .43, -(W / 2 + 1.3)); [[-.3, -.8], [.3, -.8], [-.3, .8], [.3, .8]].forEach(([a, b]) => add(box(.05, .3, .05), mat.steel, x + a, .15, -(W / 2 + 1.6) + b)); });
   add(new T.CylinderGeometry(.04, .04, 2.6, 8), mat.steel, 3.6, 1.3, -(W / 2 + 1.9)); add(new T.ConeGeometry(1.5, .5, 16), mat.orange, 3.6, 2.7, -(W / 2 + 1.9));
@@ -57,8 +61,8 @@ function init() {
   const tree = (x, z, s) => { add(new T.CylinderGeometry(.12 * s, .2 * s, 2.2 * s, 6), mat.trunk, x, 1.1 * s, z); [[0, 3.3, 0, 1.6], [.7, 2.7, .3, 1.1], [-.6, 2.9, -.3, 1.2]].forEach(([a, b, c, r]) => add(new T.IcosahedronGeometry(r * s, 1), mat.leaf, x + a * s, b * s, z + c * s)); };
   [[-12, -3, 1.4], [-10, 6, 1.1], [12, -2, 1.3], [14, 7, 1.2], [-9, -4.5, 1.2], [9, -4.5, 1.3], [20, -1, 1.5], [-20, 2, 1.5]].forEach(a => tree(...a));
   /* luces */
-  scene.add(new T.HemisphereLight(0xbfdcff, 0x3a4a2a, .85));
-  const sun = new T.DirectionalLight(0xffe2b0, 2.6); sun.position.set(14, 18, 16); sun.target.position.set(0, 0, 0); scene.add(sun, sun.target); sun.castShadow = true;
+  scene.add(new T.HemisphereLight(0xbfdcff, 0x3a4a2a, .6));
+  const sun = new T.DirectionalLight(0xffe2b0, 1.7); sun.position.set(14, 18, 16); sun.target.position.set(0, 0, 0); scene.add(sun, sun.target); sun.castShadow = true;
   sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 14, bottom: -10, near: 1, far: 70 }); sun.shadow.bias = -4e-4; sun.shadow.normalBias = .03;
   /* colores reales de la fábrica */
   const COL = [new T.Color(0x1e90e6), new T.Color(0x13b79a), new T.Color(0xe9eef2)], NAME = ["Azul", "Verde", "Blanco"];
@@ -85,8 +89,9 @@ function init() {
     const k = ease(sm); cp1.getPoint(k, A); ct1.getPoint(k, B);
     const dr = reduce ? 0 : Math.sin(t / 3000) * .25;
     cam.position.set(A.x + mx * 1.4 + dr, A.y - my * .6, A.z); cam.lookAt(B.x + mx * .8, B.y - my * .3, B.z);
-    const ci = colorAt(sm); poolMat.color.copy(tmp); poolMat.emissive.copy(tmp).multiplyScalar(.42); waterMat.color.copy(tmp).lerp(tmp2.set(0xa8ecff), .15); under.color.copy(tmp).lerp(tmp2.set(0xffffff), .35);
+    const ci = colorAt(sm); poolMat.color.copy(tmp); poolMat.emissive.copy(tmp).multiplyScalar(.25); waterMat.color.copy(tmp).lerp(tmp2.set(0xffffff), .06); under.color.copy(tmp).lerp(tmp2.set(0xffffff), .35);
     if (!reduce) { for (let i = 0; i < wp.count; i++) wp.setY(i, w0[i * 3 + 1] + Math.sin(w0[i * 3] * 1.6 + t / 700) * .012 + Math.cos(w0[i * 3 + 2] * 2.2 + t / 900) * .01); wp.needsUpdate = true; }
+    ring.position.y = -.04 + (reduce ? 0 : Math.sin(t / 700) * .015); ring.rotation.z = reduce ? 0 : Math.sin(t / 1800) * .08;
     R.render(scene, cam);
     if (!ready) { ready = true; document.body.classList.add("glready"); }
     const zi = Z.findIndex(z => sm >= z[0] && sm < z[1]), word = zi < 0 ? "" : (Z[zi][2] || NAME[ci]), key = zi + word;

@@ -11,11 +11,11 @@ const CONFIG = {
     { id: "mini",     titulo: "Mini piscina",       medidas: "3,50 × 2,25", prof: "0,65", largo: 3.5, ancho: 2.25, tipo: "mini",    precio: null },
     { id: "rec500",   titulo: "Minimalista 500",    medidas: "5 × 3",       prof: "1,40", largo: 5,   ancho: 3,    tipo: "rec",     precio: null },
     { id: "romana",   titulo: "Romana 650",         medidas: "6,50 × 3,15", prof: "1,50", largo: 6.5, ancho: 3.15, tipo: "romana",  precio: null },
-    { id: "rect700",  titulo: "Rectangular 700",    medidas: "7 × 2,75",    prof: "1,40", largo: 7,   ancho: 2.75, tipo: "rec",     precio: null },
-    { id: "abanico",  titulo: "Escalera abanico 780", medidas: "7,80 × 3,30", prof: "1,20 a 1,70", largo: 7.8, ancho: 3.3, tipo: "abanico", precio: null },
+    { id: "rect700",  titulo: "Rect. 700",    medidas: "7 × 2,75",    prof: "1,40", largo: 7,   ancho: 2.75, tipo: "rec",     precio: null },
+    { id: "abanico",  titulo: "Abanico 780", medidas: "7,80 × 3,30", prof: "1,20 a 1,70", largo: 7.8, ancho: 3.3, tipo: "abanico", precio: null },
     { id: "min900",   titulo: "Minimalista 900",    medidas: "9 × 3,40",    prof: "1,50", largo: 9,   ancho: 3.4,  tipo: "rec",     precio: null },
-    { id: "playa930", titulo: "Playa húmeda 930",   medidas: "9,30 × 3,80", prof: "1,25 a 1,80", largo: 9.3, ancho: 3.8, tipo: "playa", precio: null },
-    { id: "playa8x3", titulo: "Playa húmeda 8 × 3", medidas: "8 × 3",       prof: "1 a 1,60", largo: 8, ancho: 3, tipo: "playa", precio: null }
+    { id: "playa930", titulo: "Playa 930",   medidas: "9,30 × 3,80", prof: "1,25 a 1,80", largo: 9.3, ancho: 3.8, tipo: "playa", precio: null },
+    { id: "playa8x3", titulo: "Playa 8 × 3", medidas: "8 × 3",       prof: "1 a 1,60", largo: 8, ancho: 3, tipo: "playa", precio: null }
   ],
   obras: [
     { img: "img/obra-3.webp",          titulo: "Pileta verde instalada" },
@@ -25,6 +25,6 @@ const CONFIG = {
     { img: "img/modelos-medidas.webp", titulo: "Modelos y medidas" },
     { img: "img/obra-4.webp",          titulo: "Pileta con deck" },
     { img: "img/promo-verano.webp",    titulo: "Pileta para este verano" },
-    { img: "img/obra-5.webp",          titulo: "Playa húmeda 8 × 3" }
+    { img: "img/obra-5.webp",          titulo: "Playa 8 × 3" }
   ]
 };
