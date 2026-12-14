@@ -24,7 +24,7 @@ function init() {
   const sh = new T.Shape(); [[0, 0], [L, 0], [L, -1.6], [2.7, -1.05], [2.2, -1.05], [2.2, -.75], [1.6, -.75], [1.6, -.4], [0, -.4]].forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]));
   const bg = new T.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false }); bg.translate(-L / 2, 0, -W / 2);
   const poolMat = new T.MeshStandardMaterial({ color: 0x1e90e6, roughness: .75, side: T.BackSide });
-  const basin = new T.Mesh(bg, poolMat); basin.receiveShadow = true; scene.add(basin);
+  const basin = new T.Mesh(bg, poolMat); basin.receiveShadow = false; scene.add(basin);
   /* terreno con el hueco de la pileta */
   const hx = L / 2 + .4, hz = W / 2 + .4, S = 70;
   add(box(S, 3, S / 2 - hz), mat.grass, 0, -1.5, -(S / 4 + hz / 2), { c: false });
@@ -33,12 +33,12 @@ function init() {
   add(box(S / 2 - hx, 3, hz * 2), mat.grass, S / 4 + hx / 2, -1.5, 0, { c: false });
   /* borde (coping) */
   const cp = .4;
-  add(box(L + cp * 2, .3, cp), mat.coping, 0, -.07, -W / 2 - cp / 2); add(box(L + cp * 2, .3, cp), mat.coping, 0, -.07, W / 2 + cp / 2);
-  add(box(cp, .3, W), mat.coping, -L / 2 - cp / 2, -.07, 0); add(box(cp, .3, W), mat.coping, L / 2 + cp / 2, -.07, 0);
+  add(box(L + cp * 2, .08, cp), mat.coping, 0, .04, -W / 2 - cp / 2); add(box(L + cp * 2, .08, cp), mat.coping, 0, .04, W / 2 + cp / 2);
+  add(box(cp, .08, W), mat.coping, -L / 2 - cp / 2, .04, 0); add(box(cp, .08, W), mat.coping, L / 2 + cp / 2, .04, 0);
   /* agua */
   const wg = new T.PlaneGeometry(L - .04, W - .04, 40, 14); wg.rotateX(-Math.PI / 2);
-  const waterMat = new T.MeshStandardMaterial({ color: 0x6fd6ff, roughness: .06, metalness: .15, transparent: true, opacity: .2 });
-  const water = new T.Mesh(wg, waterMat); water.position.y = -.12; scene.add(water);
+  const waterMat = new T.MeshStandardMaterial({ color: 0x6fd6ff, roughness: .45, metalness: 0, transparent: true, opacity: .2 });
+  const water = new T.Mesh(wg, waterMat); water.position.y = -.12; water.renderOrder = 2; scene.add(water);
   const wp = wg.attributes.position, w0 = Float32Array.from(wp.array);
   const under = new T.PointLight(0x8fe8ff, 7, 9, 2); under.position.set(0, -.7, 0); scene.add(under);
   /* luces de pileta, flotador y escalera */
@@ -90,7 +90,6 @@ function init() {
     const dr = reduce ? 0 : Math.sin(t / 3000) * .25;
     cam.position.set(A.x + mx * 1.4 + dr, A.y - my * .6, A.z); cam.lookAt(B.x + mx * .8, B.y - my * .3, B.z);
     const ci = colorAt(sm); poolMat.color.copy(tmp); poolMat.emissive.copy(tmp).multiplyScalar(.25); waterMat.color.copy(tmp).lerp(tmp2.set(0xffffff), .06); under.color.copy(tmp).lerp(tmp2.set(0xffffff), .35);
-    if (!reduce) { for (let i = 0; i < wp.count; i++) wp.setY(i, w0[i * 3 + 1] + Math.sin(w0[i * 3] * 1.6 + t / 700) * .012 + Math.cos(w0[i * 3 + 2] * 2.2 + t / 900) * .01); wp.needsUpdate = true; }
     ring.position.y = -.04 + (reduce ? 0 : Math.sin(t / 700) * .015); ring.rotation.z = reduce ? 0 : Math.sin(t / 1800) * .08;
     R.render(scene, cam);
     if (!ready) { ready = true; document.body.classList.add("glready"); }
